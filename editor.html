@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Annotation Editör — Ekran Görüntüsü Alıcı Pro</title>
+  <link rel="stylesheet" href="editor.css" />
+</head>
+<body>
+
+  <!-- ══ Üst Çubuk ════════════════════════════════════════════════ -->
+  <header id="topBar">
+    <div class="top-left">
+      <span class="logo">📷</span>
+      <span class="title">Annotation Editör</span>
+      <span id="imgSize" class="badge"></span>
+    </div>
+    <div class="top-right">
+      <button id="btnUndo"      class="tbtn" title="Geri Al (Ctrl+Z)">↩ Geri Al</button>
+      <button id="btnRedo"      class="tbtn" title="İleri Al (Ctrl+Y)">↪ İleri Al</button>
+      <div class="divider"></div>
+      <button id="btnCopy"      class="tbtn tbtn--blue"  title="Panoya Kopyala (Ctrl+C)">📋 Kopyala</button>
+      <button id="btnSavePng"   class="tbtn tbtn--green" title="PNG Olarak Kaydet">💾 PNG Kaydet</button>
+      <button id="btnSaveJpg"   class="tbtn tbtn--green" title="JPG Olarak Kaydet">💾 JPG Kaydet</button>
+      <button id="btnDiscard"   class="tbtn tbtn--red"   title="Vazgeç ve Kapat">✕ Vazgeç</button>
+    </div>
+  </header>
+
+  <!-- ══ Ana Gövde ═══════════════════════════════════════════════ -->
+  <div id="workspace">
+
+    <!-- ── Sol Araç Çubuğu ── -->
+    <aside id="sidebar">
+      <div class="tool-group">
+        <button class="tool active" data-tool="pen"        title="Kalem (P)">✏️</button>
+        <button class="tool"        data-tool="line"       title="Çizgi (L)">╱</button>
+        <button class="tool"        data-tool="arrow"      title="Ok (A)">➜</button>
+        <button class="tool"        data-tool="rect"       title="Dikdörtgen (R)">▭</button>
+        <button class="tool"        data-tool="ellipse"    title="Elips (E)">⬭</button>
+        <button class="tool"        data-tool="text"       title="Metin (T)">T</button>
+      </div>
+
+      <div class="tool-separator"></div>
+
+      <div class="tool-group">
+        <button class="tool"        data-tool="highlight"  title="Vurgulama (H)">🖍</button>
+        <button class="tool"        data-tool="blur"       title="Bulanıklaştır / Sansür (B)">🔲</button>
+        <button class="tool"        data-tool="eraser"     title="Silgi (X)">⌫</button>
+      </div>
+
+      <div class="tool-separator"></div>
+
+      <!-- Renk Seçici -->
+      <div class="tool-group color-group">
+        <label class="color-label" title="Renk">
+          <input type="color" id="colorPicker" value="#ef4444" />
+        </label>
+
+        <!-- Hızlı Renkler -->
+        <div class="quick-colors">
+          <button class="qc" style="background:#ef4444" data-color="#ef4444" title="Kırmızı"></button>
+          <button class="qc" style="background:#f97316" data-color="#f97316" title="Turuncu"></button>
+          <button class="qc" style="background:#eab308" data-color="#eab308" title="Sarı"></button>
+          <button class="qc" style="background:#22c55e" data-color="#22c55e" title="Yeşil"></button>
+          <button class="qc" style="background:#3b82f6" data-color="#3b82f6" title="Mavi"></button>
+          <button class="qc" style="background:#a855f7" data-color="#a855f7" title="Mor"></button>
+          <button class="qc" style="background:#ffffff" data-color="#ffffff" title="Beyaz" style="border:1px solid #555"></button>
+          <button class="qc" style="background:#000000" data-color="#000000" title="Siyah"></button>
+        </div>
+      </div>
+
+      <div class="tool-separator"></div>
+
+      <!-- Boyut -->
+      <div class="size-group">
+        <label class="size-label">Boyut</label>
+        <input type="range" id="sizeSlider" min="1" max="30" value="3" />
+        <span id="sizeVal">3</span>
+      </div>
+
+      <!-- Opaklık -->
+      <div class="size-group">
+        <label class="size-label">Opaklık</label>
+        <input type="range" id="opacitySlider" min="10" max="100" value="100" />
+        <span id="opacityVal">100%</span>
+      </div>
+    </aside>
+
+    <!-- ── Canvas Alanı ── -->
+    <main id="canvasWrapper">
+      <div id="loading">
+        <div class="spinner"></div>
+        <p>Görüntü yükleniyor…</p>
+      </div>
+      <!-- Text input (dinamik olarak eklenir) -->
+      <canvas id="mainCanvas"></canvas>
+    </main>
+
+  </div>
+
+  <!-- ══ Durum Çubuğu ═══════════════════════════════════════════ -->
+  <footer id="statusBar">
+    <span id="statusTool">Araç: Kalem</span>
+    <span id="statusCoords">x: 0  y: 0</span>
+    <span id="statusZoom">%100</span>
+  </footer>
+
+  <script src="editor.js"></script>
+</body>
+</html>

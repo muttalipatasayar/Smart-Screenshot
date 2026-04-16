@@ -1,0 +1,297 @@
+/* ================================================================
+   editor.css — Annotation Editör Stilleri
+   Tema: Koyu arka plan, renkli araç çubuğu
+   ================================================================ */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+/* ─── Üst Çubuk ──────────────────────────────────────────────────────────────── */
+#topBar {
+  height: 50px;
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  gap: 8px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+.top-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo { font-size: 22px; }
+
+.title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f1f5f9;
+  letter-spacing: 0.02em;
+}
+
+.badge {
+  background: #334155;
+  color: #94a3b8;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.divider {
+  width: 1px;
+  height: 24px;
+  background: #334155;
+  margin: 0 4px;
+}
+
+.tbtn {
+  padding: 6px 13px;
+  border-radius: 7px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.1s;
+  white-space: nowrap;
+}
+.tbtn:hover   { background: #334155; color: #f1f5f9; }
+.tbtn:active  { transform: scale(0.96); }
+
+.tbtn--blue   { background: #1e40af; color: #bfdbfe; border-color: #2563eb; }
+.tbtn--blue:hover  { background: #2563eb; color: #fff; }
+
+.tbtn--green  { background: #14532d; color: #bbf7d0; border-color: #16a34a; }
+.tbtn--green:hover { background: #16a34a; color: #fff; }
+
+.tbtn--red    { background: #450a0a; color: #fca5a5; border-color: #dc2626; }
+.tbtn--red:hover   { background: #dc2626; color: #fff; }
+
+/* ─── Ana Gövde ──────────────────────────────────────────────────────────────── */
+#workspace {
+  display: flex;
+  height: calc(100vh - 50px - 28px); /* topBar + statusBar */
+  overflow: hidden;
+}
+
+/* ─── Sol Araç Çubuğu ────────────────────────────────────────────────────────── */
+#sidebar {
+  width: 58px;
+  background: #1e293b;
+  border-right: 1px solid #334155;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0;
+  gap: 4px;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.tool-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  padding: 0 6px;
+}
+
+.tool {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.tool:hover  { background: #334155; color: #e2e8f0; }
+.tool.active {
+  background: #1d4ed8;
+  color: #fff;
+  border-color: #3b82f6;
+  box-shadow: 0 0 10px rgba(59,130,246,0.35);
+}
+
+.tool-separator {
+  width: 32px;
+  height: 1px;
+  background: #334155;
+  margin: 6px 0;
+}
+
+/* Renk grubu */
+.color-group {
+  gap: 8px;
+}
+
+.color-label {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #475569;
+  cursor: pointer;
+  display: block;
+  transition: border-color 0.15s;
+}
+.color-label:hover { border-color: #94a3b8; }
+
+#colorPicker {
+  width: 100%;
+  height: 100%;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+}
+
+.quick-colors {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  width: 100%;
+  padding: 0 4px;
+}
+
+.qc {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.2);
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.15s;
+}
+.qc:hover { transform: scale(1.2); border-color: #fff; }
+
+/* Boyut & Opaklık */
+.size-group {
+  width: 100%;
+  padding: 0 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.size-label {
+  font-size: 9px;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+input[type=range] {
+  width: 38px;
+  height: 4px;
+  -webkit-appearance: none;
+  background: #334155;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  background: #3b82f6;
+  border-radius: 50%;
+}
+
+#sizeVal, #opacityVal {
+  font-size: 10px;
+  color: #64748b;
+  font-family: 'Cascadia Code', monospace;
+}
+
+/* ─── Canvas Alanı ───────────────────────────────────────────────────────────── */
+#canvasWrapper {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background:
+    repeating-conic-gradient(#1a2744 0% 25%, #162035 0% 50%)
+    0 0 / 20px 20px;
+}
+
+#mainCanvas {
+  display: none;
+  cursor: crosshair;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.08);
+  image-rendering: -webkit-optimize-contrast;
+}
+
+/* Yükleniyor */
+#loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  color: #64748b;
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid #334155;
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── Durum Çubuğu ───────────────────────────────────────────────────────────── */
+#statusBar {
+  height: 28px;
+  background: #1e293b;
+  border-top: 1px solid #334155;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  font-size: 11px;
+  color: #64748b;
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+  flex-shrink: 0;
+}
+
+.status-success { color: #4ade80 !important; }
+.status-error   { color: #f87171 !important; }
+
+/* ─── Metin Input Overlay ────────────────────────────────────────────────────── */
+#activeText {
+  position: absolute;
+  z-index: 9999;
+}

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<!--
+  generate_icons.html — İkon Üretici (Area Screenshot Logosu)
+  Bu dosyayı Chrome'da açın → butonlara tıklayarak PNG ikonları indirin
+  İndirilen dosyaları "icons/" klasörüne koyun.
+-->
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>İkon Üretici — Area Screenshot</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 28px; padding: 40px;
+      background: linear-gradient(135deg,#e8eaf6,#f3e5f5);
+      min-height: 100vh;
+    }
+    h2 { color: #1a237e; margin: 0; font-size: 22px; }
+    p  { color: #546e7a; font-size: 13px; text-align: center; max-width: 520px; margin:0; }
+    .grid { display: flex; gap: 40px; align-items: flex-end; flex-wrap: wrap; justify-content: center; }
+    .item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .item span { font-size: 11px; color: #78909c; }
+    canvas { border-radius: 18%; box-shadow: 0 6px 24px rgba(0,0,0,0.18); }
+    button {
+      padding: 9px 20px; background: #3949ab; color: #fff;
+      border: none; border-radius: 8px; cursor: pointer; font-size: 13px;
+      transition: background .15s;
+    }
+    button:hover { background: #283593; }
+    .btn-all {
+      padding: 13px 32px; background: #00897b; font-size: 15px;
+      border-radius: 10px; margin-top: 4px;
+    }
+    .btn-all:hover { background: #00695c; }
+    code { background: #e3f2fd; padding: 2px 6px; border-radius: 4px; font-size: 12px; color: #1565c0; }
+  </style>
+</head>
+<body>
+  <h2>🎨 Area Screenshot — İkon Üretici</h2>
+  <p>Aşağıdaki ikonları indirip <code>ekranGoruntusuAlma/icons/</code> klasörüne kaydedin.</p>
+
+  <div class="grid">
+    <div class="item">
+      <canvas id="c16"  width="16"  height="16"></canvas>
+      <span>16 × 16</span>
+      <button onclick="dl('c16','icon16.png')">icon16.png</button>
+    </div>
+    <div class="item">
+      <canvas id="c48"  width="48"  height="48"></canvas>
+      <span>48 × 48</span>
+      <button onclick="dl('c48','icon48.png')">icon48.png</button>
+    </div>
+    <div class="item">
+      <canvas id="c128" width="128" height="128"></canvas>
+      <span>128 × 128</span>
+      <button onclick="dl('c128','icon128.png')">icon128.png</button>
+    </div>
+    <!-- Büyük önizleme (512px — görsel kalite kontrolü için) -->
+    <div class="item">
+      <canvas id="c512" width="512" height="512"></canvas>
+      <span>512 × 512 (önizleme)</span>
+      <button onclick="dl('c512','icon512_preview.png')">PNG İndir</button>
+    </div>
+  </div>
+
+  <button class="btn-all" onclick="dlAll()">⬇ Tümünü İndir (16 + 48 + 128)</button>
+
+  <script>
+  // ─────────────────────────────────────────────────────────────────────────────
+  // Ana logo çizim fonksiyonu
+  // Tasarım: Beyaz daire + 4 renkli dönen petal + beyaz iç çember + renkli crosshair
+  // ─────────────────────────────────────────────────────────────────────────────
+  function drawLogo(canvas) {
+    const S   = canvas.width;
+    const ctx = canvas.getContext('2d');
+    const cx  = S / 2;
+    const cy  = S / 2;
+
+    ctx.clearRect(0, 0, S, S);
+
+    const OR = S * 0.46;   // dış çember yarıçapı
+    const PR = S * 0.40;   // petal kesme yarıçapı (beyaz halka için)
+    const IR = S * 0.195;  // iç beyaz çember yarıçapı
+
+    // ── 1. Dış beyaz çember (gölgeli) ──────────────────────────────────────────
+    ctx.save();
+    ctx.shadowColor    = 'rgba(0,0,0,0.22)';
+    ctx.shadowBlur     = S * 0.07;
+    ctx.shadowOffsetY  = S * 0.025;
+    ctx.beginPath();
+    ctx.arc(cx, cy, OR, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.restore();
+
+    // ── 2. Petal çizimi — clip ile dış daireye hapsediyoruz ────────────────────
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, PR, 0, Math.PI * 2);
+    ctx.clip();
+
+    // Her petal: 180° (yarım çember) dilimi, 45° kaydırılmış (döndürme etkisi)
+    // Sıra: arka'dan öne (z-order)
+    // Kırmızı → Sarı → Mavi → Yeşil
+    const R2D = Math.PI / 180;
+    const petals = [
+      { color: '#E53935', gradient: ['#EF5350','#C62828'], start: 135 * R2D },
+      { color: '#FDD835', gradient: ['#FFEE58','#F9A825'], start: 45  * R2D },
+      { color: '#1E88E5', gradient: ['#42A5F5','#1565C0'], start: -135* R2D },
+      { color: '#43A047', gradient: ['#66BB6A','#2E7D32'], start: -45 * R2D },
+    ];
+
+    petals.forEach(p => {
+      ctx.save();
+
+      // Radyal gradient — petal merkezinden kenara doğru
+      const gx1 = cx + PR * 0.4 * Math.cos(p.start + Math.PI * 0.5);
+      const gy1 = cy + PR * 0.4 * Math.sin(p.start + Math.PI * 0.5);
+      const gr  = ctx.createRadialGradient(gx1, gy1, 0, cx, cy, PR);
+      gr.addColorStop(0, p.gradient[0]);
+      gr.addColorStop(1, p.gradient[1]);
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, PR * 1.05, p.start, p.start + Math.PI, false);
+      ctx.closePath();
+      ctx.fillStyle = gr;
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Petal aralarındaki ince çizgileri yumuşat
+    ctx.restore();
+
+    // ── 3. İnce beyaz halka (petallerin dış kenarını düzenler) ─────────────────
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, OR, 0, Math.PI * 2);
+    ctx.arc(cx, cy, PR, 0, Math.PI * 2, true); // iç delik (PRW→OR arası)
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.restore();
+
+    // ── 4. İç beyaz daire ──────────────────────────────────────────────────────
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, IR, 0, Math.PI * 2);
+    // Hafif iç gölge için ince gradient
+    const igr = ctx.createRadialGradient(cx, cy - IR * 0.2, 0, cx, cy, IR);
+    igr.addColorStop(0, '#ffffff');
+    igr.addColorStop(1, '#f5f5f5');
+    ctx.fillStyle = igr;
+    ctx.shadowColor   = 'rgba(0,0,0,0.12)';
+    ctx.shadowBlur    = S * 0.025;
+    ctx.shadowOffsetY = S * 0.006;
+    ctx.fill();
+    ctx.restore();
+
+    // ── 5. Crosshair / seçim köşe ikonları ────────────────────────────────────
+    if (S >= 32) {
+      drawCrosshair(ctx, cx, cy, IR, S);
+    } else {
+      // 16px için sadece basit artı işareti
+      drawMiniCross(ctx, cx, cy, S);
+    }
+  }
+
+  // ─── Crosshair: 4 renkli köşe parantezi + ince merkez çizgiler ──────────────
+  function drawCrosshair(ctx, cx, cy, IR, S) {
+    const hs   = IR * 0.54;   // köşe parantezi yarı boyutu (merkeze uzaklık)
+    const arm  = IR * 0.38;   // parantez kol uzunluğu
+    const lw   = Math.max(1.5, S * 0.022); // çizgi kalınlığı
+
+    // Köşe parantezleri — her biri farklı renkte
+    const corners = [
+      { ox: -hs, oy: -hs, dx:  1, dy:  1, color: '#1E88E5' }, // sol-üst   mavi
+      { ox:  hs, oy: -hs, dx: -1, dy:  1, color: '#43A047' }, // sağ-üst   yeşil
+      { ox:  hs, oy:  hs, dx: -1, dy: -1, color: '#E53935' }, // sağ-alt   kırmızı
+      { ox: -hs, oy:  hs, dx:  1, dy: -1, color: '#FDD835' }, // sol-alt   sarı
+    ];
+
+    ctx.lineCap   = 'round';
+    ctx.lineJoin  = 'round';
+
+    corners.forEach(c => {
+      const x = cx + c.ox;
+      const y = cy + c.oy;
+
+      ctx.save();
+      ctx.strokeStyle = c.color;
+      ctx.lineWidth   = lw;
+      ctx.beginPath();
+      // yatay kol
+      ctx.moveTo(x + c.dx * arm, y);
+      ctx.lineTo(x, y);
+      // dikey kol
+      ctx.lineTo(x, y + c.dy * arm);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // Merkez artı çizgileri (ince, koyu gri)
+    const clw  = Math.max(1, lw * 0.55);
+    const cLen = IR * 0.28;
+    const gap  = IR * 0.16;
+
+    ctx.save();
+    ctx.strokeStyle = '#455a64';
+    ctx.lineWidth   = clw;
+    ctx.lineCap     = 'round';
+
+    // Yatay sol
+    ctx.beginPath(); ctx.moveTo(cx - cLen, cy); ctx.lineTo(cx - gap, cy); ctx.stroke();
+    // Yatay sağ
+    ctx.beginPath(); ctx.moveTo(cx + gap,  cy); ctx.lineTo(cx + cLen, cy); ctx.stroke();
+    // Dikey üst
+    ctx.beginPath(); ctx.moveTo(cx, cy - cLen); ctx.lineTo(cx, cy - gap); ctx.stroke();
+    // Dikey alt
+    ctx.beginPath(); ctx.moveTo(cx, cy + gap);  ctx.lineTo(cx, cy + cLen); ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // ─── 16px için minimal artı ──────────────────────────────────────────────────
+  function drawMiniCross(ctx, cx, cy, S) {
+    ctx.save();
+    ctx.strokeStyle = '#37474f';
+    ctx.lineWidth   = 1;
+    ctx.lineCap     = 'round';
+    const g = S * 0.12;
+    const l = S * 0.22;
+    ctx.beginPath(); ctx.moveTo(cx - l, cy); ctx.lineTo(cx - g, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + g, cy); ctx.lineTo(cx + l, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - l); ctx.lineTo(cx, cy - g); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy + g); ctx.lineTo(cx, cy + l); ctx.stroke();
+    ctx.restore();
+  }
+
+  // ─── Tüm canvas'ları çiz ─────────────────────────────────────────────────────
+  ['c16','c48','c128','c512'].forEach(id => drawLogo(document.getElementById(id)));
+
+  // ─── İndir ───────────────────────────────────────────────────────────────────
+  function dl(id, name) {
+    const a    = document.createElement('a');
+    a.href     = document.getElementById(id).toDataURL('image/png');
+    a.download = name;
+    a.click();
+  }
+
+  function dlAll() {
+    [['c16','icon16.png'],['c48','icon48.png'],['c128','icon128.png']]
+      .forEach(([id, name], i) => setTimeout(() => dl(id, name), i * 120));
+  }
+  </script>
+</body>
+</html>

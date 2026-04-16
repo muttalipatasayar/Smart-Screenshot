@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ekran Görüntüsü Alıcı Pro</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+  <!-- ══ Başlık ══════════════════════════════════════════════════ -->
+  <header class="header">
+    <div class="header-brand">
+      <img src="icons/icon48.png" class="header-logo" alt="" onerror="this.style.display='none'" />
+      <div>
+        <div class="header-title">Ekran Görüntüsü</div>
+        <div class="header-sub">Alıcı Pro</div>
+      </div>
+    </div>
+    <span id="counterBadge" class="counter-badge" title="Toplam alınan görüntü"></span>
+  </header>
+
+  <!-- ══ Sekmeler ════════════════════════════════════════════════ -->
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="capture"  role="tab">📷 Yakala</button>
+    <button class="tab"        data-tab="history"  role="tab">🕒 Geçmiş</button>
+    <button class="tab"        data-tab="settings" role="tab">⚙ Ayarlar</button>
+  </nav>
+
+  <!-- ══ SEKME: Yakala ═══════════════════════════════════════════ -->
+  <section id="tab-capture" class="tab-content active">
+
+    <!-- Alan Seçimi -->
+    <button id="btnArea" class="capture-btn capture-btn--primary">
+      <span class="capture-icon">✂</span>
+      <div>
+        <div class="capture-label">Alan Seç &amp; Yakala</div>
+        <div class="capture-desc">Mouse ile istediğin alanı seç</div>
+      </div>
+    </button>
+
+    <!-- Tam Görünür Alan -->
+    <button id="btnVisible" class="capture-btn">
+      <span class="capture-icon">🖥</span>
+      <div>
+        <div class="capture-label">Tam Ekran Yakala</div>
+        <div class="capture-desc">Görünür alanın tamamı</div>
+      </div>
+    </button>
+
+    <!-- Gecikmeli Alan Seçimi -->
+    <div class="delayed-row">
+      <button id="btnDelayed" class="capture-btn capture-btn--delayed" style="flex:1">
+        <span class="capture-icon">⏱</span>
+        <div>
+          <div class="capture-label">Gecikmeli Seçim</div>
+          <div class="capture-desc">Sayım sonrası alan seçimi açılır</div>
+        </div>
+      </button>
+      <select id="delaySelect" class="delay-select" title="Gecikme süresi">
+        <option value="3">3s</option>
+        <option value="5">5s</option>
+        <option value="10">10s</option>
+      </select>
+    </div>
+
+    <!-- Kısayol Bilgisi -->
+    <div class="shortcut-hint">
+      <kbd>ESC</kbd> iptal &nbsp;|&nbsp; <kbd>Ctrl+Z</kbd> geri al (editörde)
+    </div>
+
+    <!-- Durum Mesajı -->
+    <p id="statusMsg" class="status-msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- ══ SEKME: Geçmiş ═══════════════════════════════════════════ -->
+  <section id="tab-history" class="tab-content">
+    <div class="history-header">
+      <span id="historyCount" class="history-count"></span>
+      <button id="btnClearHistory" class="link-btn danger">Tümünü Temizle</button>
+    </div>
+    <div id="historyGrid" class="history-grid">
+      <p class="empty-state">Henüz ekran görüntüsü alınmadı.</p>
+    </div>
+  </section>
+
+  <!-- ══ SEKME: Ayarlar ══════════════════════════════════════════ -->
+  <section id="tab-settings" class="tab-content">
+
+    <div class="setting-group">
+      <label class="setting-label">Varsayılan Format</label>
+      <div class="format-btns" id="formatBtns">
+        <button class="fmt-btn active" data-fmt="png">PNG</button>
+        <button class="fmt-btn"        data-fmt="jpg">JPG</button>
+        <button class="fmt-btn"        data-fmt="webp">WebP</button>
+      </div>
+    </div>
+
+    <div class="setting-group" id="qualityGroup" style="display:none">
+      <label class="setting-label">JPG/WebP Kalitesi: <strong id="qualityNum">92</strong>%</label>
+      <input type="range" id="qualitySlider" min="50" max="100" value="92" class="full-slider" />
+    </div>
+
+    <div class="setting-group">
+      <label class="setting-label">Kayıt Klasörü (İndirilenler altı)</label>
+      <input type="text" id="folderInput" value="Screenshots" class="text-input" placeholder="Screenshots" />
+    </div>
+
+    <div class="setting-group">
+      <label class="toggle-label">
+        <input type="checkbox" id="toggleEditor" class="toggle-cb" checked />
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        Yakalamadan sonra editörü aç
+      </label>
+    </div>
+
+    <div class="setting-group">
+      <label class="toggle-label">
+        <input type="checkbox" id="toggleCopy" class="toggle-cb" />
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        Otomatik panoya kopyala
+      </label>
+    </div>
+
+    <div class="setting-actions">
+      <button id="btnSaveSettings" class="btn-save">💾 Ayarları Kaydet</button>
+      <button id="btnResetCounter" class="link-btn">Sayacı Sıfırla</button>
+    </div>
+
+    <p id="settingsMsg" class="status-msg" style="text-align:center; margin-top:8px"></p>
+  </section>
+
+  <!-- ══ Alt Bilgi ════════════════════════════════════════════════ -->
+  <footer class="footer">
+    <span>İndirilenler/<span id="footerFolder">Screenshots</span>/</span>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

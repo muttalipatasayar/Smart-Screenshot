@@ -1,0 +1,25 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Build / Packed extension
+*.crx
+*.pem
+*.zip
+
+# PowerShell geçici scriptler
+make_icons.ps1
+
+# Node (eğer ileride kullanılırsa)
+node_modules/
+package-lock.json
